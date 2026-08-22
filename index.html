@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CODE OR CRASH :: SPIDER-VERSE BATTLE</title>
+    <style>
+      :root {
+        --spidey-red: #e60012;
+        --spidey-dark-red: #990008;
+        --spidey-blue: #00539f;
+        --spidey-dark: #050712;
+        --spidey-panel: #101424;
+        --spidey-panel2: #171d33;
+        --comic-yellow: #ffde0a;
+        --neon-cyan: #00f0ff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--spidey-dark);
+        color: #ffffff;
+        font-family: "Courier New", "Consolas", monospace;
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+
+      /* গেম পেজের ব্যাকগ্রাউন্ড স্টাইল */
+      .bg-web {
+        position: fixed;
+        inset: 0;
+        background-image: url("https://i.pinimg.com/originals/40/53/97/4053972724e06696425c31dd15f9ea34.jpg");
+        background-size: cover;
+        background-position: center;
+        opacity: 0.35;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* 1st Page (Landing Screen) - এখানেও পুরো ব্যাকগ্রাউন্ড জুড়ে spiderman.jpg সেট করা হলো */
+      #landingScreen {
+        position: fixed;
+        inset: 0;
+        z-index: 500;
+        background-image: url("https://wallpapercave.com/wp/wp10613627.jpg");
+        background-size: cover;
+        background-position: center;
+        overflow-y: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      /* ছবির ওপর লেখাগুলো যাতে পরিষ্কারো বোঝা যায়, তাই একটা ডিপ ওভারলে দেওয়া হলো */
+      #landingScreen::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(5, 7, 18, 0.9) 0%,
+          rgba(20, 2, 5, 0.85) 100%
+        );
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .landing-inner {
+        position: relative;
+        z-index: 2;
+        max-width: 680px;
+        width: 100%;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin: auto;
+      }
+
+      .landing-title {
+        font-size: clamp(34px, 8vw, 56px);
+        letter-spacing: 4px;
+        margin: 0 0 5px 0;
+        text-transform: uppercase;
+        color: var(--spidey-red);
+        text-shadow: 0 0 10px var(--spidey-red), 0 0 25px var(--spidey-blue),
+          3px 3px 0 #000;
+      }
+
+      .landing-sub {
+        color: var(--comic-yellow);
+        letter-spacing: 3px;
+        font-size: 13px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+      }
+
+      .rules-panel {
+        text-align: left;
+        max-width: 560px;
+        width: 100%;
+        background: rgba(16, 20, 36, 0.92);
+        border: 2px solid var(--spidey-red);
+        border-radius: 8px;
+        padding: 16px 20px;
+        box-shadow: 0 0 25px rgba(230, 0, 18, 0.4);
+        margin-bottom: 22px;
+      }
+      .rules-panel h3 {
+        margin: 0 0 8px;
+        color: var(--comic-yellow);
+        font-size: 13px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+      .rules-panel ol {
+        margin: 0;
+        padding-left: 18px;
+        color: #e5e7eb;
+        font-size: 13px;
+        line-height: 1.7;
+      }
+      .rules-panel li b {
+        color: var(--neon-cyan);
+      }
+      .rules-panel li span.tag {
+        color: var(--spidey-red);
+        font-weight: bold;
+      }
+
+      #startGameBtn {
+        font-size: 16px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        background: linear-gradient(
+          180deg,
+          var(--spidey-red),
+          var(--spidey-dark-red)
+        );
+        color: #fff;
+        border: 2px solid var(--comic-yellow);
+        border-radius: 6px;
+        padding: 14px 40px;
+        cursor: pointer;
+        box-shadow: 0 0 25px rgba(230, 0, 18, 0.7), 0 4px 0 #000;
+        transition: all 0.1s ease;
+      }
+      #startGameBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 35px var(--spidey-red), 0 6px 0 #000;
+      }
+
+      /* =========================================================
+     MAIN GAME APP
+     ========================================================= */
+      .app-shell {
+        position: relative;
+        z-index: 2;
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 24px 18px 60px;
+        display: none;
+      }
+      .app-shell.active {
+        display: block;
+      }
+
+      header.hero {
+        text-align: center;
+        margin-bottom: 22px;
+        position: relative;
+      }
+      .hero h1 {
+        font-size: clamp(28px, 6vw, 46px);
+        letter-spacing: 4px;
+        margin: 0;
+        text-transform: uppercase;
+        color: var(--spidey-red);
+        text-shadow: 0 0 10px var(--spidey-red), 0 0 25px var(--spidey-blue),
+          2px 2px 0 #000;
+      }
+      .hero .subtitle {
+        color: var(--comic-yellow);
+        letter-spacing: 3px;
+        font-size: 12px;
+        text-transform: uppercase;
+      }
+
+      .panel {
+        background: linear-gradient(
+          180deg,
+          var(--spidey-panel),
+          var(--spidey-panel2)
+        );
+        border: 2px solid var(--spidey-red);
+        border-radius: 6px;
+        box-shadow: 0 0 20px rgba(230, 0, 18, 0.25),
+          inset 0 0 30px rgba(0, 0, 0, 0.5);
+        padding: 18px;
+        margin-bottom: 18px;
+      }
+      .panel-title {
+        font-size: 12px;
+        letter-spacing: 3px;
+        color: var(--neon-cyan);
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+
+      .controls-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      select,
+      button {
+        font-family: inherit;
+        font-size: 14px;
+        background: #090d1f;
+        color: #fff;
+        border: 1px solid var(--spidey-blue);
+        border-radius: 4px;
+        padding: 10px 14px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      select:hover,
+      button:hover:not(:disabled) {
+        box-shadow: 0 0 12px var(--spidey-blue);
+        border-color: var(--neon-cyan);
+      }
+      button.primary {
+        border-color: var(--spidey-red);
+        background: linear-gradient(
+          180deg,
+          var(--spidey-red),
+          var(--spidey-dark-red)
+        );
+        font-weight: bold;
+      }
+      button.primary:hover:not(:disabled) {
+        box-shadow: 0 0 18px var(--spidey-red);
+      }
+      button.gold {
+        border-color: var(--comic-yellow);
+        color: var(--comic-yellow);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .health-wrap {
+        position: relative;
+      }
+      .health-label-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        letter-spacing: 2px;
+        color: #9ca3af;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+      }
+      #timeReadout {
+        color: var(--neon-cyan);
+        font-weight: bold;
+      }
+      .health-bar-outer {
+        width: 100%;
+        height: 20px;
+        background: #050712;
+        border: 1px solid var(--spidey-blue);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .health-bar-inner {
+        height: 100%;
+        width: 100%;
+        background: linear-gradient(90deg, #00f0ff, var(--spidey-blue));
+        transition: width 0.4s linear;
+      }
+      .health-bar-inner.warn {
+        background: linear-gradient(90deg, var(--comic-yellow), #f97316);
+      }
+      .health-bar-inner.crit {
+        background: linear-gradient(90deg, var(--spidey-red), #ef4444);
+        animation: pulse-crit 0.4s infinite alternate;
+      }
+      @keyframes pulse-crit {
+        from {
+          filter: brightness(1);
+        }
+        to {
+          filter: brightness(1.5);
+        }
+      }
+
+      .puzzle-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .puzzle-title {
+        color: var(--comic-yellow);
+        font-size: 16px;
+        font-weight: bold;
+      }
+      .diff-badge {
+        font-size: 10px;
+        letter-spacing: 2px;
+        padding: 3px 8px;
+        border-radius: 3px;
+        border: 1px solid var(--spidey-blue);
+        color: var(--neon-cyan);
+      }
+      .puzzle-desc {
+        color: #d1d5db;
+        font-size: 13.5px;
+        line-height: 1.6;
+        margin: 10px 0 16px;
+      }
+
+      #codeArea {
+        width: 100%;
+        min-height: 260px;
+        background: #050712;
+        color: #67e8f9;
+        border: 1px solid var(--spidey-blue);
+        border-radius: 4px;
+        padding: 14px;
+        font-family: "Consolas", monospace;
+        font-size: 14px;
+      }
+      #codeArea:focus {
+        outline: none;
+        border-color: var(--neon-cyan);
+        box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+      }
+
+      .editor-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .stat-chip {
+        font-size: 11px;
+        letter-spacing: 1px;
+        background: #090d1f;
+        border: 1px solid var(--spidey-blue);
+        padding: 6px 10px;
+        border-radius: 3px;
+      }
+      .stat-chip b {
+        color: var(--comic-yellow);
+      }
+
+      #resultFeed {
+        font-size: 13px;
+        line-height: 1.6;
+        color: #e5e7eb;
+        white-space: pre-wrap;
+        max-height: 160px;
+        overflow-y: auto;
+      }
+      #resultFeed .err {
+        color: #f87171;
+      }
+      #resultFeed .ok {
+        color: #4ade80;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 10500;
+        background: rgba(5, 7, 18, 0.8);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .modal-backdrop.show {
+        display: flex;
+      }
+      .modal-box {
+        width: 100%;
+        max-width: 560px;
+        background: var(--spidey-panel);
+        border: 2px solid var(--spidey-red);
+        border-radius: 8px;
+        box-shadow: 0 0 40px rgba(230, 0, 18, 0.4);
+        padding: 22px;
+        position: relative;
+      }
+
+      .modal-close {
+        position: absolute;
+        top: -14px;
+        right: -14px;
+        background: #000;
+        border: 2px solid var(--spidey-red);
+        color: var(--spidey-red);
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 10px rgba(230, 0, 18, 0.8);
+        transition: all 0.2s;
+      }
+      .modal-close:hover {
+        background: var(--spidey-red);
+        color: #fff;
+      }
+
+      .modal-box h3 {
+        margin: 0 0 4px;
+        color: var(--comic-yellow);
+        font-size: 15px;
+        letter-spacing: 2px;
+      }
+      .modal-box .modal-sub {
+        color: #9ca3af;
+        font-size: 11.5px;
+        margin-bottom: 14px;
+      }
+      #modalCodeBlock {
+        background: #050712;
+        border: 1px solid var(--spidey-blue);
+        border-radius: 4px;
+        padding: 14px;
+        font-size: 13px;
+        color: #67e8f9;
+        white-space: pre-wrap;
+        max-height: 40vh;
+        overflow-y: auto;
+        margin: 0 0 12px;
+      }
+      .modal-stats {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      #eventCard {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 8000;
+        width: min(380px, calc(100vw - 36px));
+        background: var(--spidey-panel);
+        border: 2px solid var(--spidey-red);
+        border-radius: 8px;
+        box-shadow: 0 0 30px rgba(230, 0, 18, 0.6);
+        padding: 18px;
+        transform: translateY(140%);
+        transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      }
+      #eventCard.show {
+        transform: translateY(0);
+      }
+      #eventCard.victory-style {
+        border-color: var(--neon-cyan);
+        box-shadow: 0 0 30px rgba(0, 240, 255, 0.5);
+      }
+      #eventCard .event-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      #eventCard h4 {
+        margin: 0;
+        font-size: 14px;
+        letter-spacing: 2px;
+        color: var(--spidey-red);
+      }
+      #eventCard.victory-style h4 {
+        color: var(--neon-cyan);
+      }
+      #eventCard p.event-msg {
+        margin: 0 0 10px;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      #eventCard .joke-box {
+        background: #050712;
+        border: 1px dashed var(--spidey-blue);
+        border-radius: 4px;
+        padding: 10px;
+        font-size: 12px;
+        color: var(--comic-yellow);
+        margin-bottom: 12px;
+        font-style: italic;
+      }
+      #eventCard .event-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #eventCardCloseBtn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: none;
+        border: none;
+        color: #9ca3af;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-web"></div>
+
+    <!-- ============== LANDING SCREEN ============== -->
+    <div id="landingScreen">
+      <div class="landing-inner">
+        <h1 class="landing-title">Code or Crash</h1>
+        <div class="landing-sub">Spider-Verse Terminal</div>
+
+        <div class="rules-panel">
+          <h3>Mission Briefing</h3>
+          <ol>
+            <li>
+              <span class="tag">01</span> Choose your language —
+              <b>Python, JavaScript, C++, or C</b>.
+            </li>
+            <li>
+              <span class="tag">02</span> Read the broken code challenge and
+              patch the logic error.
+            </li>
+            <li>
+              <span class="tag">03</span> Keep an eye on the
+              <b>System Integrity Bar</b> ticking down!
+            </li>
+            <li>
+              <span class="tag">04</span> Hit correct patches to unlock
+              <b>AI Benchmark Solutions</b>.
+            </li>
+            <li>
+              <span class="tag">05</span> Don't panic if it crashes — instant
+              reconnections await.
+            </li>
+          </ol>
+        </div>
+
+        <button id="startGameBtn">&gt; START GAME</button>
+      </div>
+    </div>
+
+    <!-- ============== MAIN GAME APP ============== -->
+    <div class="app-shell" id="appShell">
+      <header class="hero">
+        <h1>Code or Crash</h1>
+        <div class="subtitle">Spider-Verse Battle Protocol</div>
+      </header>
+
+      <section class="panel" id="setupPanel">
+        <div class="controls-row">
+          <select id="languageSelect">
+            <option value="python">Python</option>
+            <option value="javascript">JavaScript</option>
+            <option value="cpp">C++</option>
+            <option value="c">C</option>
+          </select>
+          <button class="primary" id="startBtn">&gt; INITIATE BREACH</button>
+          <span class="stat-chip">SCORE: <b id="scoreChip">0</b></span>
+          <span class="stat-chip">STREAK: <b id="streakChip">0</b></span>
+        </div>
+      </section>
+
+      <section class="panel" id="healthPanel" style="display: none">
+        <div class="health-wrap">
+          <div class="health-label-row">
+            <span>System Integrity</span><span id="timeReadout">--s</span>
+          </div>
+          <div class="health-bar-outer">
+            <div class="health-bar-inner" id="healthBarInner"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="gamePanel" style="display: none">
+        <div class="puzzle-header">
+          <div class="puzzle-title" id="puzzleTitle">—</div>
+          <div class="diff-badge" id="diffBadge">—</div>
+        </div>
+        <div class="puzzle-desc" id="puzzleDesc"></div>
+        <textarea id="codeArea" spellcheck="false"></textarea>
+        <div class="editor-footer">
+          <span class="stat-chip">CHARS: <b id="charCounter">0</b></span>
+          <div style="display: flex; gap: 10px">
+            <button id="resetBtn">↺ RESET</button>
+            <button class="primary" id="submitBtn">⚡ EXECUTE PATCH</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="feedPanel" style="display: none">
+        <div class="panel-title">Terminal Log</div>
+        <div id="resultFeed"></div>
+      </section>
+    </div>
+
+    <!-- ============== AI SOLUTION MODAL ============== -->
+    <div class="modal-backdrop" id="solutionModal">
+      <div class="modal-box">
+        <button class="modal-close" id="modalCloseBtn">✕</button>
+        <h3>AI Benchmark Solution</h3>
+        <div class="modal-sub" id="modalPuzzleTitle">—</div>
+        <pre id="modalCodeBlock">Loading…</pre>
+        <div class="modal-stats">
+          <span class="stat-chip">AI CHARS: <b id="modalAiChars">—</b></span>
+          <span class="stat-chip"
+            >YOUR CHARS: <b id="modalUserChars">—</b></span
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- ============== EVENT CARD ============== -->
+    <div id="eventCard">
+      <button id="eventCardCloseBtn">✕</button>
+      <div class="event-head"><h4 id="eventTitle">SYSTEM CRASHED</h4></div>
+      <p class="event-msg" id="eventMsg">
+        Integrity depleted before patch deployment.
+      </p>
+      <div class="joke-box" id="eventJoke">Loading joke…</div>
+      <div class="event-actions">
+        <button class="primary" id="eventRetryBtn">&gt; RECONNECT</button>
+        <button class="gold" id="eventViewAiBtn">&gt; VIEW AI SOLUTION</button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        const API = {
+          newPuzzle: "/api/new_puzzle",
+          submit: "/api/submit",
+          timeout: "/api/timeout",
+          reveal: "/api/reveal_benchmark",
+        };
+
+        const el = (id) => document.getElementById(id);
+
+        const state = {
+          sessionId: null,
+          puzzle: null,
+          language: "python",
+          timeLeft: 0,
+          timeTotal: 0,
+          timerHandle: null,
+          score: 0,
+          streak: 0,
+          lastUserChars: null,
+        };
+
+        const JOKES = [
+          "Why do programmers prefer dark mode? Because light attracts bugs.",
+          "There are 10 kinds of people: those who understand binary, and those who don't.",
+          "A SQL query walks into a bar, walks up to two tables and asks: 'Can I join you?'",
+          "In case of fire: git commit, git push, then evacuate.",
+          "I told my code a joke. No reaction — it doesn't have a sense of humor.",
+          "Why did the developer go broke? Because they used up all their cache.",
+          "Life is like coding: put a semicolon where you feel like giving up.",
+          "Debugging: being the detective in a crime movie where you are also the murderer.",
+          "Failure is just a stack trace on the way to a working build.",
+          "Why do Java developers wear glasses? Because they can't C#.",
+        ];
+        let jokeBag = [];
+        function nextJoke() {
+          if (jokeBag.length === 0)
+            jokeBag = [...JOKES].sort(() => Math.random() - 0.5);
+          return jokeBag.pop();
+        }
+
+        const langSelect = el("languageSelect");
+        const startBtn = el("startBtn");
+        const resetBtn = el("resetBtn");
+        const submitBtn = el("submitBtn");
+        const codeArea = el("codeArea");
+        const charCounter = el("charCounter");
+        const healthBarInner = el("healthBarInner");
+        const timeReadout = el("timeReadout");
+        const puzzleTitle = el("puzzleTitle");
+        const puzzleDesc = el("puzzleDesc");
+        const diffBadge = el("diffBadge");
+        const resultFeed = el("resultFeed");
+        const scoreChip = el("scoreChip");
+        const streakChip = el("streakChip");
+
+        const healthPanel = el("healthPanel");
+        const gamePanel = el("gamePanel");
+        const feedPanel = el("feedPanel");
+
+        const landingScreen = el("landingScreen");
+        const appShell = el("appShell");
+        const startGameBtn = el("startGameBtn");
+
+        const solutionModal = el("solutionModal");
+        const modalCloseBtn = el("modalCloseBtn");
+        const modalPuzzleTitle = el("modalPuzzleTitle");
+        const modalCodeBlock = el("modalCodeBlock");
+        const modalAiChars = el("modalAiChars");
+        const modalUserChars = el("modalUserChars");
+
+        const eventCard = el("eventCard");
+        const eventCardCloseBtn = el("eventCardCloseBtn");
+        const eventTitle = el("eventTitle");
+        const eventMsg = el("eventMsg");
+        const eventJoke = el("eventJoke");
+        const eventRetryBtn = el("eventRetryBtn");
+        const eventViewAiBtn = el("eventViewAiBtn");
+
+        function log(text, cls) {
+          const line = document.createElement("div");
+          if (cls) line.className = cls;
+          line.textContent = text;
+          resultFeed.prepend(line);
+        }
+
+        async function api(url, payload) {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload || {}),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok)
+            throw new Error(data.error || `Request failed (${res.status})`);
+          return data;
+        }
+
+        startGameBtn.addEventListener("click", () => {
+          landingScreen.style.display = "none";
+          appShell.classList.add("active");
+        });
+
+        function updateHealthBar() {
+          const pct = Math.max(0, (state.timeLeft / state.timeTotal) * 100);
+          healthBarInner.style.width = pct + "%";
+          healthBarInner.classList.remove("warn", "crit");
+          if (pct <= 20) healthBarInner.classList.add("crit");
+          else if (pct <= 45) healthBarInner.classList.add("warn");
+          timeReadout.textContent = Math.ceil(state.timeLeft) + "s";
+        }
+
+        function stopTimer() {
+          if (state.timerHandle) {
+            clearInterval(state.timerHandle);
+            state.timerHandle = null;
+          }
+        }
+
+        function startTimer(seconds) {
+          stopTimer();
+          state.timeTotal = seconds;
+          state.timeLeft = seconds;
+          updateHealthBar();
+          const tickMs = 200;
+          state.timerHandle = setInterval(() => {
+            state.timeLeft -= tickMs / 1000;
+            if (state.timeLeft <= 0) {
+              state.timeLeft = 0;
+              updateHealthBar();
+              stopTimer();
+              onCrash();
+              return;
+            }
+            updateHealthBar();
+          }, tickMs);
+        }
+
+        function setSubmitting(isSubmitting) {
+          submitBtn.disabled = isSubmitting;
+          submitBtn.textContent = isSubmitting
+            ? "COMPILING..."
+            : "⚡ EXECUTE PATCH";
+        }
+
+        function renderStats() {
+          scoreChip.textContent = state.score;
+          streakChip.textContent = state.streak;
+        }
+
+        function showEventCard({ kind, title, message }) {
+          eventCard.classList.toggle("victory-style", kind === "victory");
+          eventTitle.textContent = title;
+          eventMsg.textContent = message;
+          eventJoke.textContent = nextJoke();
+          eventCard.classList.add("show");
+          eventRetryBtn.disabled = false;
+          eventViewAiBtn.disabled = false;
+        }
+        function hideEventCard() {
+          eventCard.classList.remove("show");
+        }
+        eventCardCloseBtn.addEventListener("click", hideEventCard);
+
+        eventRetryBtn.addEventListener("click", () => {
+          hideEventCard();
+          beginRound();
+        });
+        eventViewAiBtn.addEventListener("click", () => {
+          if (state.puzzle) openSolutionModal(state.puzzle.id);
+        });
+
+        async function openSolutionModal(puzzleId) {
+          modalPuzzleTitle.textContent = state.puzzle
+            ? state.puzzle.title
+            : "—";
+          modalCodeBlock.textContent = "Loading…";
+          modalAiChars.textContent = "—";
+          modalUserChars.textContent = state.lastUserChars ?? "—";
+          solutionModal.classList.add("show");
+          try {
+            const data = await api(API.reveal, { puzzle_id: puzzleId });
+            modalCodeBlock.textContent = data.benchmark_solution;
+            modalAiChars.textContent = data.ai_chars;
+          } catch (e) {
+            modalCodeBlock.textContent =
+              "Could not load AI solution: " + e.message;
+          }
+        }
+        modalCloseBtn.addEventListener("click", () =>
+          solutionModal.classList.remove("show")
+        );
+        solutionModal.addEventListener("click", (e) => {
+          if (e.target === solutionModal)
+            solutionModal.classList.remove("show");
+        });
+
+        async function onCrash() {
+          log("SYSTEM CRASHED! Integrity depleted.", "err");
+          showEventCard({
+            kind: "crash",
+            title: "SYSTEM CRASHED!",
+            message: "Integrity reached 0% — patch deployment failed.",
+          });
+          try {
+            const data = await api(API.timeout, {
+              session_id: state.sessionId,
+            });
+            state.score = data.score;
+            state.streak = data.streak;
+            renderStats();
+          } catch (e) {}
+        }
+
+        function loadPuzzleIntoUI(puzzle) {
+          state.puzzle = puzzle;
+          state.lastUserChars = null;
+          puzzleTitle.textContent = puzzle.title;
+          diffBadge.textContent = puzzle.difficulty;
+          puzzleDesc.textContent = puzzle.description;
+          codeArea.value = puzzle.starter_code;
+          codeArea.disabled = false;
+          updateCharCounter();
+          healthPanel.style.display = "block";
+          gamePanel.style.display = "block";
+          feedPanel.style.display = "block";
+          setSubmitting(false);
+          startTimer(puzzle.time_limit);
+        }
+
+        function updateCharCounter() {
+          charCounter.textContent = codeArea.value.replace(/\s+/g, "").length;
+        }
+        codeArea.addEventListener("input", updateCharCounter);
+
+        async function beginRound() {
+          startBtn.disabled = true;
+          startBtn.textContent = "> CONNECTING...";
+          hideEventCard();
+          try {
+            const data = await api(API.newPuzzle, {
+              language: state.language,
+              session_id: state.sessionId,
+            });
+            state.sessionId = data.session_id;
+            state.score = data.score;
+            state.streak = data.streak;
+            renderStats();
+            loadPuzzleIntoUI(data.puzzle);
+            log(
+              `> Breach loaded: "${data.puzzle.title}" [${data.puzzle.language}]`,
+              "ok"
+            );
+          } catch (e) {
+            log("Failed to load puzzle: " + e.message, "err");
+          } finally {
+            startBtn.disabled = false;
+            startBtn.textContent = "> INITIATE BREACH";
+          }
+        }
+
+        async function submitPatch() {
+          if (!state.puzzle) return;
+          setSubmitting(true);
+          try {
+            const data = await api(API.submit, {
+              session_id: state.sessionId,
+              puzzle_id: state.puzzle.id,
+              language: state.language,
+              code: codeArea.value,
+            });
+
+            if (data.result === "incorrect") {
+              log("✗ Output mismatch — patch invalid.", "err");
+              state.score = data.score;
+              state.streak = data.streak;
+              renderStats();
+              setSubmitting(false);
+              return;
+            }
+
+            stopTimer();
+            state.score = data.score;
+            state.streak = data.streak;
+            state.lastUserChars = data.user_chars;
+            renderStats();
+
+            const kind = data.outcome === "victory" ? "victory" : "defeat";
+            const titleMap = {
+              victory: "VICTORY — AI DEFEATED",
+              defeat: "DEFEAT — AI WINS",
+              tie: "TIE",
+            };
+            showEventCard({
+              kind,
+              title: titleMap[data.outcome] || "RECOVERED",
+              message: `${data.message} (+${data.points_awarded} pts)`,
+            });
+            log(
+              `✓ Patch verified. ${data.message} (+${data.points_awarded} pts)`,
+              "ok"
+            );
+            setSubmitting(false);
+          } catch (e) {
+            log("Submission failed: " + e.message, "err");
+            setSubmitting(false);
+          }
+        }
+
+        startBtn.addEventListener("click", () => {
+          state.language = langSelect.value;
+          beginRound();
+        });
+        langSelect.addEventListener("change", () => {
+          state.language = langSelect.value;
+        });
+        resetBtn.addEventListener("click", () => {
+          if (state.puzzle) {
+            codeArea.value = state.puzzle.starter_code;
+            updateCharCounter();
+          }
+        });
+        submitBtn.addEventListener("click", submitPatch);
+
+        codeArea.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+            e.preventDefault();
+            submitPatch();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

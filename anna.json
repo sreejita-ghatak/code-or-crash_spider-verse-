@@ -1,0 +1,87 @@
+{
+    "manifest_version": "1.0",
+    "app": {
+      "id": "code-or-crash-token-battle",
+      "name": "Code or Crash: Token Battle",
+      "tagline": "Fix it before the system crashes. Beat the AI in the char-count golf battle.",
+      "version": "1.0.0",
+      "category": "game.coding",
+      "author": "Anna AI OS Developer",
+      "icon": "terminal-skull",
+      "theme": {
+        "style": "dark-horror-glitch",
+        "palette": {
+          "background": "#05030a",
+          "primary": "#ff1744",
+          "secondary": "#b026ff",
+          "accent": "#00fff2",
+          "success": "#4dff88"
+        },
+        "effects": ["crt-scanlines", "neon-glow", "glitch-title", "chromatic-shake-on-crash"]
+      }
+    },
+    "runtime": {
+      "type": "python",
+      "entry_point": "app.py",
+      "framework": "flask",
+      "python_version": ">=3.9",
+      "start_command": "python3 app.py",
+      "port": 5000,
+      "env": {
+        "PORT": "5000"
+      },
+      "dependencies": [
+        "flask>=2.3.0"
+      ],
+      "system_requirements": {
+        "binaries": ["python3", "node", "g++", "gcc"],
+        "notes": "node is required for JavaScript-language rounds; g++/gcc are required for C++/C rounds. Python rounds only need python3."
+      }
+    },
+    "frontend": {
+      "type": "static-html",
+      "entry_file": "index.html",
+      "served_by_backend": true,
+      "route": "/"
+    },
+    "api": {
+      "base_path": "/api",
+      "endpoints": [
+        { "method": "POST", "path": "/api/new_puzzle", "description": "Generate a new coding puzzle for the selected language and start a session." },
+        { "method": "POST", "path": "/api/submit", "description": "Execute and validate the player's code, then run the AI token-golf comparison." },
+        { "method": "POST", "path": "/api/timeout", "description": "Report that the health bar reached 0% (SYSTEM CRASHED)." },
+        { "method": "POST", "path": "/api/reveal_benchmark", "description": "Reveal the AI benchmark solution for a finished puzzle." },
+        { "method": "GET", "path": "/health", "description": "Liveness check and supported-language list." }
+      ]
+    },
+    "gameplay": {
+      "supported_languages": ["python", "javascript", "cpp", "c"],
+      "mechanics": [
+        "multi_language_puzzle_selection",
+        "ai_generated_bug_fix_challenges",
+        "countdown_health_bar",
+        "timeout_system_crash",
+        "ai_vs_user_character_count_battle"
+      ],
+      "execution_sandbox": {
+        "timeout_seconds": 6,
+        "max_code_length_chars": 6000,
+        "isolation": "per-request temp file/dir, subprocess with hard timeout, process-level only (no container isolation in this build — deploy behind a locked-down worker/container in production)"
+      }
+    },
+    "permissions": {
+      "network": "none-required",
+      "filesystem": "temp-scratch-only",
+      "shell_exec": "sandboxed-subprocess-for-code-evaluation"
+    },
+    "anna_os": {
+      "min_os_version": "1.0",
+      "launch_mode": "embedded-webview",
+      "window": {
+        "min_width": 420,
+        "min_height": 720,
+        "resizable": true
+      },
+      "permissions_prompt": "This app compiles and runs short code snippets you submit, in an isolated sandbox, purely to check your answers."
+    }
+  }
